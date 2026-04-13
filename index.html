@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GHeneAId — Inteligencia Artificial en Genética Clínica</title>
+<meta name="description" content="Plataforma de apoyo a la decisión clínica basada en inteligencia artificial para genética médica. Desarrollada por el Dr. Luis Arturo Lizcano Gil, genetista clínico con más de 30 años de experiencia." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy:       #060e1c;
+    --navy-2:     #0c1a2e;
+    --navy-3:     #112240;
+    --teal:       #00c9a7;
+    --teal-dim:   #009e84;
+    --gold:       #e9b84a;
+    --gold-dim:   #c49930;
+    --text:       #dce8f5;
+    --text-dim:   #7a92ab;
+    --text-faint: #3a5068;
+    --border:     rgba(0,201,167,.15);
+    --radius:     12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(6,14,28,.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 700; letter-spacing: .04em;
+    color: var(--teal); text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--text-dim); text-decoration: none; font-size: .9rem;
+    font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    background: var(--teal); color: var(--navy) !important;
+    padding: .45rem 1.1rem; border-radius: 6px;
+    font-weight: 600 !important; color: var(--navy) !important;
+  }
+  .nav-cta:hover { background: var(--teal-dim); color: var(--navy) !important; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    padding: 8rem 2rem 6rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,201,167,.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(233,184,74,.05) 0%, transparent 60%);
+  }
+  /* DNA helix decorative lines */
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 40px,
+        rgba(0,201,167,.03) 40px,
+        rgba(0,201,167,.03) 41px
+      );
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(0,201,167,.1); border: 1px solid var(--border);
+    color: var(--teal); font-size: .8rem; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: .35rem 1rem; border-radius: 50px; margin-bottom: 2rem;
+  }
+  .hero-badge::before { content: '◈'; font-size: 1rem; }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 700; line-height: 1.05; letter-spacing: -.01em;
+    margin-bottom: 1.5rem;
+  }
+  h1 em { font-style: italic; color: var(--teal); }
+  h1 .gold { color: var(--gold); }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--text-dim); max-width: 600px; margin: 0 auto 3rem;
+    font-weight: 300; line-height: 1.8;
+  }
+  .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .8rem 1.8rem; border-radius: var(--radius);
+    font-weight: 600; font-size: .95rem; text-decoration: none;
+    transition: all .25s; cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: var(--teal); color: var(--navy);
+    box-shadow: 0 0 30px rgba(0,201,167,.25);
+  }
+  .btn-primary:hover {
+    background: var(--teal-dim);
+    box-shadow: 0 0 50px rgba(0,201,167,.4);
+    transform: translateY(-2px);
+  }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--text-faint);
+  }
+  .btn-outline:hover {
+    border-color: var(--teal); color: var(--teal);
+    transform: translateY(-2px);
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center;
+    margin-top: 5rem; flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; font-weight: 700; color: var(--teal);
+    line-height: 1;
+  }
+  .stat-label { font-size: .8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; margin-top: .3rem; }
+
+  /* ── SECTIONS ── */
+  section { padding: 7rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; color: var(--teal); font-size: .75rem;
+    font-weight: 600; letter-spacing: .15em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700; line-height: 1.15; margin-bottom: 1.5rem;
+  }
+  h2 em { font-style: italic; color: var(--teal); }
+  .lead {
+    font-size: 1.1rem; color: var(--text-dim); max-width: 650px;
+    line-height: 1.85; font-weight: 300;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--navy-2); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+    align-items: center;
+  }
+  .about-portrait {
+    position: relative;
+  }
+  .portrait-frame {
+    width: 100%; aspect-ratio: 3/4; max-width: 360px;
+    background: var(--navy-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem; color: var(--text-faint);
+    position: relative; overflow: hidden;
+  }
+  .portrait-frame::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,201,167,.05), transparent 60%);
+  }
+  .portrait-accent {
+    position: absolute; bottom: -1rem; right: -1rem;
+    width: 60%; height: 60%;
+    border: 2px solid var(--teal); border-radius: var(--radius);
+    opacity: .3;
+  }
+  .about-text h2 { margin-bottom: 1rem; }
+  .about-text p { color: var(--text-dim); margin-bottom: 1.2rem; font-weight: 300; line-height: 1.9; }
+  .credentials {
+    display: flex; flex-direction: column; gap: .7rem;
+    margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 2rem;
+  }
+  .cred-item { display: flex; align-items: flex-start; gap: 1rem; }
+  .cred-icon { color: var(--gold); font-size: 1.1rem; margin-top: .1rem; flex-shrink: 0; }
+  .cred-text { font-size: .9rem; color: var(--text-dim); }
+
+  /* ── PLATFORM ── */
+  #platform { background: var(--navy); }
+  .platform-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 4rem; }
+  .platform-card {
+    background: var(--navy-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+    transition: all .3s;
+  }
+  .platform-card:hover {
+    border-color: rgba(0,201,167,.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .platform-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 600; margin-bottom: .7rem; color: var(--text);
+  }
+  .platform-card p { font-size: .9rem; color: var(--text-dim); line-height: 1.7; }
+
+  /* ── BOTS ── */
+  #bots { background: var(--navy-2); }
+  .bots-intro { max-width: 700px; margin-bottom: 4rem; }
+  .bots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.5rem; }
+  .bot-card {
+    background: var(--navy-3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+    display: flex; flex-direction: column;
+    transition: all .3s; position: relative; overflow: hidden;
+  }
+  .bot-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    opacity: 0; transition: opacity .3s;
+  }
+  .bot-card:hover { border-color: rgba(0,201,167,.3); transform: translateY(-3px); }
+  .bot-card:hover::before { opacity: 1; }
+  .bot-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+  .bot-emoji { font-size: 2rem; }
+  .bot-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--text); line-height: 1.2;
+  }
+  .bot-subtitle { font-size: .8rem; color: var(--teal); margin-top: .2rem; }
+  .bot-desc { font-size: .88rem; color: var(--text-dim); line-height: 1.7; flex: 1; margin-bottom: 1.5rem; }
+  .bot-tag {
+    display: inline-block; background: rgba(0,201,167,.1);
+    color: var(--teal); font-size: .72rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: .2rem .6rem; border-radius: 4px; margin-bottom: 1rem;
+  }
+  .btn-bot {
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+    background: transparent; border: 1px solid var(--teal);
+    color: var(--teal); padding: .6rem 1rem; border-radius: 8px;
+    font-size: .85rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; transition: all .2s;
+  }
+  .btn-bot:hover { background: var(--teal); color: var(--navy); }
+
+  /* ── RESOURCES ── */
+  #resources { background: var(--navy); }
+  .resources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .resource-card {
+    background: var(--navy-2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: all .3s; text-decoration: none;
+  }
+  .resource-card:hover { border-color: rgba(233,184,74,.3); transform: translateY(-3px); }
+  .resource-thumb {
+    height: 160px; background: var(--navy-3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; position: relative; overflow: hidden;
+  }
+  .resource-thumb::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(233,184,74,.05), transparent);
+  }
+  .play-btn {
+    position: absolute; width: 48px; height: 48px;
+    background: rgba(233,184,74,.9); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; color: var(--navy);
+  }
+  .resource-body { padding: 1.2rem; }
+  .resource-type { font-size: .72rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .4rem; }
+  .resource-title { font-size: .95rem; color: var(--text); font-weight: 500; line-height: 1.4; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--navy-2); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .contact-info h2 { margin-bottom: 1rem; }
+  .contact-info .lead { margin-bottom: 2.5rem; }
+  .contact-items { display: flex; flex-direction: column; gap: 1.5rem; }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .contact-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(0,201,167,.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .contact-label { font-size: .75rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .2rem; }
+  .contact-value { color: var(--text); font-size: .95rem; }
+  .contact-value a { color: var(--teal); text-decoration: none; }
+  .contact-form { background: var(--navy-3); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { font-size: .8rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: .5rem; }
+  .form-input, .form-textarea {
+    width: 100%; background: var(--navy-2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; padding: .8rem 1rem; border-radius: 8px;
+    outline: none; transition: border .2s;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--teal); }
+  .form-textarea { resize: vertical; min-height: 120px; }
+  .form-submit { width: 100%; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy); border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+  }
+  .footer-content { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--teal); }
+  .footer-logo span { color: var(--gold); }
+  .footer-text { font-size: .83rem; color: var(--text-faint); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: .83rem; color: var(--text-faint); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--teal); }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .platform-grid { grid-template-columns: 1fr 1fr; }
+    .portrait-frame { max-width: 260px; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 5rem 1.2rem; }
+    .platform-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">GHene<span>AI</span>d</a>
+  <ul class="nav-links">
+    <li><a href="#about">Sobre mí</a></li>
+    <li><a href="#platform">La Plataforma</a></li>
+    <li><a href="#bots">Bots Clínicos</a></li>
+    <li><a href="#resources">Recursos</a></li>
+    <li><a href="#contact" class="nav-cta">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Inteligencia Artificial en Genética Clínica</div>
+    <h1>
+      Diagnóstico genético <em>asistido</em><br/>
+      por <span class="gold">inteligencia artificial</span>
+    </h1>
+    <p class="hero-sub">
+      GHeneAId es una plataforma de apoyo a la decisión clínica, diseñada por y para médicos,
+      que reduce el tiempo hasta el diagnóstico en enfermedades genéticas raras.
+    </p>
+    <div class="hero-buttons">
+      <a href="#bots" class="btn btn-primary">▶ Acceder a los Bots Clínicos</a>
+      <a href="#about" class="btn btn-outline">Conocer el proyecto</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-number">30+</div>
+        <div class="stat-label">Años de experiencia</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">7</div>
+        <div class="stat-label">Bots especializados</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Acceso libre</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-portrait reveal">
+        <div class="portrait-frame">🧬</div>
+        <div class="portrait-accent"></div>
+      </div>
+      <div class="about-text reveal">
+        <span class="section-tag">El Especialista Detrás de la Plataforma</span>
+        <h2>Dr. Luis Arturo<br/><em>Lizcano Gil</em></h2>
+        <p>
+          Genetista clínico colombiano con más de tres décadas de ejercicio profesional, especializado
+          en neurogenética, errores innatos del metabolismo y condiciones similares a la parálisis cerebral.
+        </p>
+        <p>
+          Fundador de <strong>Genética Humana EU</strong> en Bogotá y creador de GHeneAId, una plataforma
+          de inteligencia artificial diseñada desde la práctica clínica real, no desde un laboratorio de
+          tecnología.
+        </p>
+        <p>
+          La convicción que guía este proyecto es simple: ningún médico debería
+          enfrentarse solo a una enfermedad rara. La IA puede ser el colega experto disponible 24 horas.
+        </p>
+        <div class="credentials">
+          <div class="cred-item">
+            <span class="cred-icon">◈</span>
+            <span class="cred-text">Especialista en Genética Médica — Neurogenética y Errores Innatos del Metabolismo</span>
+          </div>
+          <div class="cred-item">
+            <span class="cred-icon">◈</span>
+            <span class="cred-text">Exdocente de posgrado y exjefe de investigación biomédica, Fundación Gillow</span>
+          </div>
+          <div class="cred-item">
+            <span class="cred-icon">◈</span>
+            <span class="cred-text">Bogotá, Colombia · Genética Humana EU</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section id="platform">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">La Tecnología</span>
+      <h2>Una plataforma construida<br/><em>con rigor científico</em></h2>
+      <p class="lead">
+        GHeneAId combina grandes modelos de lenguaje con bases de conocimiento clínico curado,
+        diseñadas por un especialista con décadas de experiencia en cada área.
+      </p>
+    </div>
+    <div class="platform-grid">
+      <div class="platform-card reveal">
+        <div class="card-icon">🧠</div>
+        <h3>RAG Clínico Especializado</h3>
+        <p>Cada bot se apoya en una base de conocimiento curada con las guías más actualizadas, consensos internacionales y evidencia clínica relevante para cada patología.</p>
+      </div>
+      <div class="platform-card reveal">
+        <div class="card-icon">🔒</div>
+        <h3>Seguridad HIPAA</h3>
+        <p>Infraestructura sobre AWS con Amazon Cognito para autenticación segura. Los datos clínicos de tus pacientes están protegidos con los más altos estándares internacionales.</p>
+      </div>
+      <div class="platform-card reveal">
+        <div class="card-icon">⚡</div>
+        <h3>Decisión en Tiempo Real</h3>
+        <p>Respuestas clínicas contextualizadas en segundos. Diseñado para el flujo real de consulta, no para la investigación académica. Directo, útil, accionable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTS -->
+<section id="bots">
+  <div class="container">
+    <div class="bots-intro reveal">
+      <span class="section-tag">Bots Clínicos</span>
+      <h2>Asistencia especializada<br/><em>condición por condición</em></h2>
+      <p class="lead">
+        Cada bot es un asistente diagnóstico entrenado específicamente para una patología.
+        No son buscadores de información: son colaboradores clínicos.
+      </p>
+    </div>
+    <div class="bots-grid">
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">🧩</div>
+          <div>
+            <div class="bot-name">PC-Like Bot</div>
+            <div class="bot-subtitle">Condiciones similares a Parálisis Cerebral</div>
+          </div>
+        </div>
+        <span class="bot-tag">Neurogenética</span>
+        <p class="bot-desc">
+          Identifica condiciones genéticas que imitan a la parálisis cerebral — muchas tratables —
+          orientando el estudio diagnóstico y priorizando aquellas con terapias modificadoras de enfermedad disponibles.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">💧</div>
+          <div>
+            <div class="bot-name">Fabry Bot</div>
+            <div class="bot-subtitle">Enfermedad de Fabry</div>
+          </div>
+        </div>
+        <span class="bot-tag">Errores del Metabolismo</span>
+        <p class="bot-desc">
+          Asistente diagnóstico para la enfermedad de Fabry, con guía para interpretación de biomarcadores,
+          tamizaje familiar y decisiones terapéuticas con terapia de reemplazo enzimático.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">🌬️</div>
+          <div>
+            <div class="bot-name">Angioedema Hereditario</div>
+            <div class="bot-subtitle">HAE — Hereditary Angioedema</div>
+          </div>
+        </div>
+        <span class="bot-tag">Inmunogenética</span>
+        <p class="bot-desc">
+          Soporte para el diagnóstico diferencial del angioedema, caracterización de tipos,
+          protocolo de ataque agudo y decisión sobre profilaxis a largo plazo.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">⚗️</div>
+          <div>
+            <div class="bot-name">Hiperamonemia Bot</div>
+            <div class="bot-subtitle">Trastornos del ciclo de la urea</div>
+          </div>
+        </div>
+        <span class="bot-tag">Urgencias Metabólicas</span>
+        <p class="bot-desc">
+          Guía para el abordaje urgente de la hiperamonemia. Diagnóstico diferencial,
+          algoritmos de manejo agudo y orientación de estudios metabólicos en tiempo crítico.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">🎯</div>
+          <div>
+            <div class="bot-name">Ataxia de Friedreich</div>
+            <div class="bot-subtitle">Friedreich Ataxia Bot</div>
+          </div>
+        </div>
+        <span class="bot-tag">Neurogenética</span>
+        <p class="bot-desc">
+          Apoyo diagnóstico y seguimiento multisistémico en la ataxia de Friedreich,
+          incluyendo guía para estudios genéticos moleculares y manejo cardiológico.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">🔵</div>
+          <div>
+            <div class="bot-name">Wilson Bot</div>
+            <div class="bot-subtitle">Enfermedad de Wilson</div>
+          </div>
+        </div>
+        <span class="bot-tag">Metabolismo del Cobre</span>
+        <p class="bot-desc">
+          Herramienta diagnóstica para la enfermedad de Wilson con scoring clínico,
+          interpretación de ceruloplasmina y cupruria, y orientación terapéutica con quelantes.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+      <div class="bot-card reveal">
+        <div class="bot-header">
+          <div class="bot-emoji">💪</div>
+          <div>
+            <div class="bot-name">Distrofias Musculares</div>
+            <div class="bot-subtitle">Muscular Dystrophies Bot</div>
+          </div>
+        </div>
+        <span class="bot-tag">Miopatías Hereditarias</span>
+        <p class="bot-desc">
+          Clasificación y orientación diagnóstica en distrofias musculares hereditarias,
+          con guía para paneles genéticos, seguimiento multisistémico y opciones terapéuticas actuales.
+        </p>
+        <a href="#" class="btn-bot">Acceder al Bot →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Recursos Educativos</span>
+      <h2>Material de apoyo para<br/><em>el clínico en ejercicio</em></h2>
+      <p class="lead">Videos, entrevistas y material educativo sobre genética clínica, enfermedades raras e inteligencia artificial en medicina.</p>
+    </div>
+    <div class="resources-grid">
+
+      <a href="#" class="resource-card reveal">
+        <div class="resource-thumb" style="background: linear-gradient(135deg,#0c1a2e,#112240);">
+          <span>📺</span>
+          <div class="play-btn">▶</div>
+        </div>
+        <div class="resource-body">
+          <div class="resource-type">📡 Entrevista televisiva</div>
+          <div class="resource-title">Enfermedades Raras: la IA como solución al odisea diagnóstica — RCN Noticias</div>
+        </div>
+      </a>
+
+      <a href="#" class="resource-card reveal">
+        <div class="resource-thumb" style="background: linear-gradient(135deg,#0c1a2e,#0d2218);">
+          <span>🎓</span>
+          <div class="play-btn">▶</div>
+        </div>
+        <div class="resource-body">
+          <div class="resource-type">🎥 Video educativo</div>
+          <div class="resource-title">Cómo usar GHeneAId: guía práctica para el médico clínico</div>
+        </div>
+      </a>
+
+      <a href="#" class="resource-card reveal">
+        <div class="resource-thumb" style="background: linear-gradient(135deg,#0c1a2e,#1a1208);">
+          <span>📄</span>
+          <div class="play-btn">→</div>
+        </div>
+        <div class="resource-body">
+          <div class="resource-type">📋 Publicación</div>
+          <div class="resource-title">Consulta racional en genética: guía institucional para equipos clínicos</div>
+        </div>
+      </a>
+
+    </div>
+    <p style="margin-top:2rem; color:var(--text-faint); font-size:.85rem;">
+      ✦ Próximamente más recursos. Si deseas recibir notificaciones, déjanos tu correo en el formulario de contacto.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <span class="section-tag">Contacto</span>
+        <h2>¿Tienes una consulta<br/><em>clínica o institucional?</em></h2>
+        <p class="lead">
+          Para consultas clínicas de segundo nivel, alianzas institucionales con GHeneAId,
+          o para integrar los bots en tu plataforma hospitalaria.
+        </p>
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div>
+              <div class="contact-label">Ubicación</div>
+              <div class="contact-value">Bogotá, Colombia · Genética Humana EU</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div class="contact-label">Correo electrónico</div>
+              <div class="contact-value"><a href="mailto:info@gheneaid.com">info@gheneaid.com</a></div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🤝</div>
+            <div>
+              <div class="contact-label">Alianzas institucionales</div>
+              <div class="contact-value">Disponible para hospitales, clínicas y laboratorios</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form reveal">
+        <div class="form-group">
+          <label class="form-label">Nombre completo</label>
+          <input type="text" class="form-input" placeholder="Dr. / Dra. ..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" placeholder="su@correo.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Institución</label>
+          <input type="text" class="form-input" placeholder="Hospital / Clínica / Universidad" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mensaje</label>
+          <textarea class="form-textarea" placeholder="Cuéntenos su consulta o interés..."></textarea>
+        </div>
+        <button class="btn btn-primary form-submit">Enviar mensaje ✦</button>
+        <p style="font-size:.78rem; color:var(--text-faint); margin-top:1rem; text-align:center;">
+          Tiempo de respuesta habitual: 24–48 horas hábiles
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-content">
+    <div>
+      <div class="footer-logo">GHene<span>AI</span>d</div>
+      <div class="footer-text" style="margin-top:.4rem;">
+        © 2025 Genética Humana EU · Dr. Luis Arturo Lizcano Gil · Bogotá, Colombia
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="#about">Sobre mí</a>
+      <a href="#bots">Bots</a>
+      <a href="#resources">Recursos</a>
+      <a href="#contact">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<!-- SCROLL REVEAL SCRIPT -->
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
